@@ -1,0 +1,7 @@
+{
+  "telegram_channel": "durov",
+  "discord_webhook_url": "",
+  "interval_minutes": 10,
+  "post_last_n_on_first_run": 0,
+  "append_post_link": false
+}
