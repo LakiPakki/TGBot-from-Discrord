@@ -1,0 +1,43 @@
+name: tg2discord
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # каждые 10 минут (минимум для GitHub - 5)
+  workflow_dispatch:          # ручной запуск кнопкой
+
+permissions:
+  contents: write             # нужно, чтобы сохранять state.json
+
+concurrency:
+  group: tg2discord
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Check Telegram and post to Discord
+        run: python bot.py --once
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+      - name: Save state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -m "update state"
+            git push
+          fi
